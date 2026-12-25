@@ -1,0 +1,59 @@
+---
+title: "Nepali Typing: A Typing Test for the Romanized Unicode Layout"
+alias: "Nepali Typing"
+description: "A MonkeyType-style typing test for Nepali on the Romanized Unicode keyboard layout. It runs in the browser, with nothing to install."
+tags:
+  - nepali
+  - typing
+  - projects
+  - react
+pubDate: 2026-12-25T10:45:00+05:45
+readingTime: true
+toc: true
+authors:
+  - sankalpa
+---
+
+import { LinkButton } from "@/components/mdx";
+
+## Overview
+
+**Nepali Typing** is a typing test in the style of [MonkeyType](https://monkeytype.com/), for Nepali on the **Romanized Unicode** keyboard layout. It works with an ordinary English keyboard, with nothing to install.
+
+<img
+  src="/articles/nepali-typing--demo.gif"
+  alt="A ten-word Nepali typing test in the dark theme, from the first key to the result page"
+  width="1000"
+  height="810"
+/>
+
+<LinkButton
+  variant="secondary"
+  icon="heroicons:arrow-top-right-on-square-16-solid"
+  iconPlacement="start"
+  href="https://sankalpa-adhikari-sa.github.io/nepali-typing/"
+>
+  Try the typing test
+</LinkButton>
+
+## Why I built it
+
+I liked MonkeyType, but it didn't have Romanized Unicode Nepali typing, so I built one that does. The full story is in [I Liked MonkeyType, So I Built One for Nepali](../../articles/nepali-typing).
+
+## Features
+
+- **Tests** by time, word count, quote or your own text, with four word lists.
+- **84 lessons** that teach the layout a few keys at a time.
+- **Practice** for weak keys, and reviews of the words you missed.
+- **Games and a daily challenge** with the same 30 words for everyone.
+- **Word meanings** in Nepali, from the Nepali Brihat Sabdakosh.
+- **History** with personal bests, streaks and a daily goal.
+- **An on-screen keyboard** that highlights the next key, and several themes, including a dark one.
+
+## Tech stack
+
+The app is a static site built with React, TanStack Router, TanStack Form and StyleX. There is no server: results and settings stay in your browser, and it works offline after the first visit.
+
+## Source code
+
+The code is on [GitHub](https://github.com/sankalpa-adhikari-sa/nepali-typing) under GPL-3.0, and contributions are welcome.

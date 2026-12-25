@@ -1,0 +1,151 @@
+---
+title: "KoboBifrost Add-in: Manage KoboToolbox Projects Without Leaving Excel"
+alias: "KoboBifrost Add-in"
+description: "An Excel add-in that creates, updates, deploys and manages KoboToolbox projects from the workbook you are already editing."
+tags:
+  - kobotoolbox
+  - projects
+  - XLSForm
+  - excel
+  - react
+pubDate: 2025-07-06T02:00:00+05:45
+lastUpdated: 2026-01-06T20:15:00+05:45
+readingTime: true
+toc: true
+authors:
+  - sankalpa
+---
+
+import { LinkButton, Aside, Steps } from "@/components/mdx";
+
+## Overview
+
+**KoboBifrost Add-in** is a Microsoft Excel add-in for [KoboToolbox](https://www.kobotoolbox.org/). It opens as a task pane next to your XLSForm and lets you create projects, push updates, deploy, and manage media and settings from there.
+
+## Why an Excel add-in?
+
+Most XLSForms are written in Excel, but everything after that happens in the browser. A typical change looks like this:
+
+1. Edit the form in Excel and save it.
+2. Switch to KoboToolbox and find the project.
+3. Upload the file and wait for the import.
+4. Preview the form, spot a mistake, and go back to step 1.
+
+I built [KoboBifrost CLI](../../projects/kobobifrost-cli) to shorten that loop, and it works well if you are comfortable in a terminal. Many people who build XLSForms aren't, but they do have Excel open already. So this time I put the tool where the form is.
+
+## What it can do
+
+### Create a project from the open workbook
+
+You can start a project in four ways: from the workbook you have open, an XLSX file, a public URL, or an empty form.
+
+![The Create New Project page of the add-in, open beside a sheet in Excel](../../assets/projects/kobobifrost-addin--create.png)
+
+### Push your edits
+
+This is the part I wanted most. Choose **Select Current Workbook**, press **Update**, and the open workbook replaces the form in the project. You don't have to find the file or upload it by hand.
+
+![Updating a project with the current workbook](../../assets/projects/kobobifrost-addin--update-workbook.png)
+
+### Deploy and share
+
+The **Form** tab shows whether your latest version is deployed, and redeploys it if not. It also has the version history, the data collection links, and the switch that allows submissions without a username and password.
+
+![The Form tab, with an undeployed version and the Redeploy button](../../assets/projects/kobobifrost-addin--form.png)
+
+### Keep an eye on the project
+
+The **Summary** tab has the project's details and its submission counts for the past 7 days, 31 days, 3 months or 12 months.
+
+![The Summary tab, with project information and submission counts](../../assets/projects/kobobifrost-addin--summary.png)
+
+### And the rest
+
+- **Media:** upload several files at once, and retry the ones that fail.
+- **Activity:** see who changed what, and filter it by action.
+- **Asset groups:** sort projects into your own groups.
+- **Bulk delete, archive and clone** for housekeeping.
+- **Conditional formatting:** color the `begin_group`, `end_group`, `begin_repeat` and `end_repeat` rows, so a missing end is easier to spot in a long form.
+
+## How it works
+
+The task pane is a web page running inside Excel, built with React, TypeScript, Vite and Fluent UI. TanStack Query handles the requests to the KoboToolbox API.
+
+### Reading the open workbook
+
+Office.js doesn't hand over the workbook in one piece. `getFileAsync` returns it in slices, which have to be requested one by one and joined again:
+
+```ts
+Office.context.document.getFileAsync(
+  Office.FileType.Compressed,
+  { sliceSize: 65536 },
+  (result) => {
+    const file = result.value;
+    // Request each of file.sliceCount slices with file.getSliceAsync(),
+    // join them, then encode the result as base64.
+  },
+);
+```
+
+The base64 result is what the add-in sends to KoboToolbox as an import.
+
+### Getting past CORS
+
+Since the task pane is a web page, the browser's CORS rules apply to it, and direct requests to the KoboToolbox API are blocked. A small local proxy sits in between: the add-in sends its requests to the proxy, and the proxy forwards them to KoboToolbox. CORS is a browser rule, so it doesn't apply from one server to another.
+
+The proxy started out in Express. In January 2026 I added a [Hono](https://hono.dev/) version, which is now the default. The Express one is still in the repository.
+
+## Try it yourself
+
+You need Node.js, desktop Excel and Microsoft WebView2.
+
+<Steps>
+
+1. Clone the repository and install the dependencies.
+
+   ```bash
+   git clone https://github.com/sankalpa-adhikari-sa/kobo-bifrost-addin.git
+   cd kobo-bifrost-addin
+   npm install
+   ```
+
+2. Start the frontend and the proxy.
+
+   ```bash
+   npm run dev-server
+   ```
+
+3. In a second terminal, open Excel with the add-in loaded.
+
+   ```bash
+   npm run start
+   ```
+
+4. Open **Token Manager** in the add-in, then save your API token and your KoboToolbox server. Self-hosted servers work too, through **Custom URL**.
+
+</Steps>
+
+When you are done, `npm run stop` unloads the add-in.
+
+<Aside type="caution" title="Before you start">
+  The add-in runs from your own machine for now, so the development server has to
+  be running while you use it. Previews and media downloads open in your default
+  browser, and only work if you are logged in to KoboToolbox there.
+</Aside>
+
+## What's missing
+
+Form validation isn't ready yet. The code to check sheet and column names is partly there, but its button is turned off in the current version.
+
+The code is on GitHub, and contributions are welcome.
+
+<LinkButton
+  variant="secondary"
+  icon="heroicons:arrow-top-right-on-square-16-solid"
+  iconPlacement="start"
+  href="https://github.com/sankalpa-adhikari-sa/kobo-bifrost-addin"
+>
+  KoboBifrost Add-in on GitHub
+</LinkButton>
+
+You can also see it in action in [this short demo on LinkedIn](https://www.linkedin.com/posts/sankalpa-adhikari-b78823238_kobotoolbox-exceladdin-xlsform-activity-7347353858576175105-40a1), or check out the related projects: [KoboBifrost CLI](../../projects/kobobifrost-cli), [KoboBifrost Upload](../../projects/kobobifrost-upload) and [KoboBifrost Visualizer](../../projects/kobobifrost-visualizer).
